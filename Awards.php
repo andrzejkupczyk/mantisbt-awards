@@ -28,7 +28,7 @@ final class AwardsPlugin extends MantisPlugin
         $this->name = plugin_lang_get('name');
         $this->description = plugin_lang_get('description');
         $this->requires = ['MantisCore' => '2.25.0'];
-        $this->version = '1.0.3';
+        $this->version = '1.0.4';
         $this->author = 'Andrzej Kupczyk';
         $this->contact = 'kontakt@andrzejkupczyk.pl';
         $this->url = 'https://github.com/andrzejkupczyk/mantisbt-awards';
