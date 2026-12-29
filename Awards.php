@@ -37,6 +37,7 @@ final class AwardsPlugin extends MantisPlugin
     public function hooks(): array
     {
         return [
+            'EVENT_BUG_DELETED' => 'handleBugDeleted',
             'EVENT_BUGNOTE_DELETED' => 'handleBugnoteDeleted',
             'EVENT_LAYOUT_RESOURCES' => 'handleLayoutResources',
             'EVENT_REST_API_ROUTES' => 'handleRestApiRoutes',
@@ -86,6 +87,16 @@ final class AwardsPlugin extends MantisPlugin
             : fetch_bugnote_votes($bugnoteId);
 
         include __DIR__ . '/components/list.php';
+    }
+
+    /**
+     * Deleting an issue removes its comments without signalling EVENT_BUGNOTE_DELETED
+     *
+     * @return void
+     */
+    public function handleBugDeleted(string $event, int $bugId)
+    {
+        reject_bug_votes($bugId);
     }
 
     /**
