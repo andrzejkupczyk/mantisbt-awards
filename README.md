@@ -14,6 +14,16 @@ but more "awardable" objects will be supported in the near future.
 
 If you find this plugin useful, feel free to try [my other plugins](https://github.com/search?q=user%3Aandrzejkupczyk+topic%3Amantisbt-plugin) as well.
 
+## Support
+
+This plugin is free and maintained in my spare time:
+
+- bug fixes are provided on a best-effort basis,
+- new features and priority support are available as paid work – [email me](mailto:kontakt@andrzejkupczyk.pl).
+
+If the plugin saves you or your team some time, please consider
+[sponsoring me on GitHub](https://github.com/sponsors/andrzejkupczyk). ☕
+
 ## Installation
 
 Requires MantisBT 2.25.0 or later.
