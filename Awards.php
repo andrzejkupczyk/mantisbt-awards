@@ -4,16 +4,11 @@ declare(strict_types=1);
 
 use Slim\App;
 use Slim\Http\Request;
-use WebGarden\Termite\Http\Middleware\DetermineCurrentPlugin;
-use WebGarden\Termite\TermitePlugin;
+use Slim\Http\Response;
 
-if (file_exists(__DIR__ . '/vendor/autoload.php')) {
-    require_once __DIR__ . '/vendor/autoload.php';
-} else {
-    require_once __DIR__ . '/../../vendor/autoload.php';
-}
+require_once __DIR__ . '/core/awards_api.php';
 
-final class AwardsPlugin extends TermitePlugin
+final class AwardsPlugin extends MantisPlugin
 {
     /**
      * @var array
@@ -30,8 +25,9 @@ final class AwardsPlugin extends TermitePlugin
 
     public function register()
     {
-        parent::register();
-
+        $this->name = plugin_lang_get('name');
+        $this->description = plugin_lang_get('description');
+        $this->requires = ['MantisCore' => '2.25.0'];
         $this->version = '1.0.3';
         $this->author = 'Andrzej Kupczyk';
         $this->contact = 'kontakt@andrzejkupczyk.pl';
@@ -121,7 +117,7 @@ final class AwardsPlugin extends TermitePlugin
 
         $payload['app']->group(plugin_route_group(), function (App $app) use ($plugin) {
             $app->post('/votes', [$plugin, 'castVote']);
-        })->add(new DetermineCurrentPlugin());;
+        });
     }
 
     /**
@@ -147,14 +143,55 @@ final class AwardsPlugin extends TermitePlugin
         $this->votes = fetch_bugnote_votes(array_column($bugnotes, 'id'));
     }
 
-    public function castVote(Request $request)
+    public function castVote(Request $request, Response $response): Response
     {
-        $parameters = array_map('intval', $request->getParams(['bugnote_id', 'emoji']));
+        $bugnoteId = (int) $request->getParam('bugnote_id');
+        $emoji = (int) $request->getParam('emoji');
 
-        if (!current_user_is_anonymous()) {
-            cast_bugnote_vote(...$parameters);
+        if (current_user_is_anonymous()) {
+            return $response->withStatus(403);
         }
 
-        $this->displayBugnoteAwards($parameters['bugnote_id']);
+        if (!bugnote_exists($bugnoteId)) {
+            return $response->withStatus(404);
+        }
+
+        if (!$this->canViewBugnote($bugnoteId)) {
+            return $response->withStatus(403);
+        }
+
+        // REST requests don't set the plugin context, which plugin_* functions rely on
+        plugin_push_current($this->basename);
+
+        if (array_key_exists($emoji, (array) plugin_config_get('emojis'))) {
+            cast_bugnote_vote($bugnoteId, $emoji);
+            $this->displayBugnoteAwards($bugnoteId);
+        } else {
+            $response = $response->withStatus(400);
+        }
+
+        plugin_pop_current();
+
+        return $response;
+    }
+
+    /**
+     * Checks whether the current user may see the comment and the issue it belongs to.
+     * Also switches to the issue's project, so that its configuration applies.
+     */
+    private function canViewBugnote(int $bugnoteId): bool
+    {
+        global $g_project_override;
+
+        $bugId = (int) bugnote_get_field($bugnoteId, 'bug_id');
+        $g_project_override = (int) bug_get_field($bugId, 'project_id');
+
+        if (!access_has_bug_level(config_get('view_bug_threshold'), $bugId)) {
+            return false;
+        }
+
+        return (int) bugnote_get_field($bugnoteId, 'view_state') !== VS_PRIVATE
+            || bugnote_is_user_reporter($bugnoteId, auth_get_current_user_id())
+            || access_has_bug_level(config_get('private_bugnote_threshold'), $bugId);
     }
 }

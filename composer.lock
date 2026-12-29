@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "1eaba4cd244971a43c564550e37f4a98",
+    "content-hash": "3e842c54622ac453a7c96f52e12b32e0",
     "packages": [
         {
             "name": "composer/installers",
@@ -157,58 +157,6 @@
                 }
             ],
             "time": "2022-03-15T21:23:54+00:00"
-        },
-        {
-            "name": "webgarden/mantisbt-termite",
-            "version": "dev-main",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/andrzejkupczyk/mantisbt-termite.git",
-                "reference": "7fcb13f108779a2e92c76eaaff96cd35359661a2"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/andrzejkupczyk/mantisbt-termite/zipball/7fcb13f108779a2e92c76eaaff96cd35359661a2",
-                "reference": "7fcb13f108779a2e92c76eaaff96cd35359661a2",
-                "shasum": ""
-            },
-            "require": {
-                "php": "^7.0 || ^8.0"
-            },
-            "require-dev": {
-                "mantisbt/mantisbt": "dev-master"
-            },
-            "default-branch": true,
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-main": "1.x-dev"
-                }
-            },
-            "autoload": {
-                "files": [
-                    "core/plugin_api.php"
-                ],
-                "psr-4": {
-                    "WebGarden\\Termite\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Andrzej Kupczyk",
-                    "email": "kontakt@andrzejkupczyk.pl"
-                }
-            ],
-            "description": "MantisBT plugin development toolkit",
-            "support": {
-                "issues": "https://github.com/andrzejkupczyk/termite/issues",
-                "source": "https://github.com/andrzejkupczyk/mantisbt-termite/tree/v1.0.1"
-            },
-            "time": "2022-07-31T16:01:38+00:00"
         }
     ],
     "packages-dev": [
@@ -1565,9 +1513,9 @@
         "php": "^7.0 || ^8.0",
         "ext-json": "*"
     },
-    "platform-dev": [],
+    "platform-dev": {},
     "platform-overrides": {
         "php": "7.0.0"
     },
-    "plugin-api-version": "2.3.0"
+    "plugin-api-version": "2.9.0"
 }

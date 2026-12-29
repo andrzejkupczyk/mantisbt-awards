@@ -3,7 +3,7 @@
 /**
  * @return void
  */
-function cast_bugnote_vote(int $bugnote_id, int $emoji, int $voter_id = null)
+function cast_bugnote_vote(int $bugnote_id, int $emoji, int $voter_id = 0)
 {
     $table = plugin_table('bugnote_vote');
     $voter_id = $voter_id ?: auth_get_current_user_id();
@@ -28,22 +28,22 @@ function cast_bugnote_vote(int $bugnote_id, int $emoji, int $voter_id = null)
 /**
  * @param int|string|array $bugnote_ids
  */
-function fetch_bugnote_votes($bugnote_ids, int $emoji = null): array
+function fetch_bugnote_votes($bugnote_ids, int $emoji = 0): array
 {
     if (empty($bugnote_ids)) {
         return [];
     }
 
     $table = plugin_table('bugnote_vote');
+    // Votes are aggregated in PHP, because string aggregation functions differ between databases
     $sql = <<<SQL
 SELECT
     bugnote_id,
     emoji,
-    count(voter_id) AS total,
-    GROUP_CONCAT({user}.id) AS voters_ids,
-    GROUP_CONCAT({user}.username ORDER BY {user}.username ASC SEPARATOR ', ') AS voters_usernames
+    voter_id,
+    {user}.username
 FROM {$table}
-LEFT JOIN {user} ON {user}.id = voter_id 
+LEFT JOIN {user} ON {user}.id = voter_id
 WHERE bugnote_id IN :bugnote_id
 SQL;
 
@@ -51,22 +51,27 @@ SQL;
         $sql .= ' AND emoji = :emoji';
     }
 
-    $sql .= ' GROUP BY bugnote_id, emoji';
+    $sql .= ' ORDER BY {user}.username ASC';
 
-    $query = new DBQuery($sql, [
+    $query = new DbQuery($sql, [
         'bugnote_id' => array_map('intval', (array) $bugnote_ids),
         'emoji' => $emoji,
     ]);
 
+    $votes = [];
+    foreach ($query->fetch_all() ?: [] as $vote) {
+        $votes[$vote['bugnote_id']][$vote['emoji']][] = $vote;
+    }
+
     $results = [];
-    foreach ($query->fetch_all() ?: [] as $result) {
-        $bugnote_id = $result['bugnote_id'];
-        $bugnote_vote = $result['emoji'];
-        $results[$bugnote_id][$bugnote_vote] = [
-            'total' => $results[$bugnote_id][$bugnote_vote] ?? (int) $result['total'],
-            'voters_ids' => $result['voters_ids'],
-            'voters_usernames' => $result['voters_usernames'],
-        ];
+    foreach ($votes as $bugnote_id => $bugnote_votes) {
+        foreach ($bugnote_votes as $bugnote_vote => $rows) {
+            $results[$bugnote_id][$bugnote_vote] = [
+                'total' => count($rows),
+                'voters_ids' => implode(',', array_column($rows, 'voter_id')),
+                'voters_usernames' => implode(', ', array_filter(array_column($rows, 'username'))),
+            ];
+        }
     }
 
     return $results;

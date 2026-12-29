@@ -10,7 +10,3 @@ parameters:
 			count: 2
 			path: components/list.php
 
-		-
-			message: "#^Class DbQuery referenced with incorrect case\\: DBQuery\\.$#"
-			count: 1
-			path: core/awards_api.php

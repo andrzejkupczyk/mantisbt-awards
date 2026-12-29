@@ -16,19 +16,21 @@ If you find this plugin useful, feel free to try [my other plugins](https://gith
 
 ## Installation
 
-MantisBT Awards is packaged with [Composer](https://getcomposer.org/) 
-and uses [composer installers](https://github.com/composer/installers) library 
-to install the plugin in the `plugins/Awards` directory:
+Requires MantisBT 2.25.0 or later.
+
+1. [Download](https://github.com/andrzejkupczyk/mantisbt-awards/archive/refs/heads/main.zip) the repository and unpack it into the MantisBT `plugins` folder.
+2. Rename the unpacked folder to `Awards` (the name matters).
+3. In MantisBT go to _Manage_ → _Manage Plugins_ and install Awards.
+
+No Composer or any other build step is needed.
+
+### Composer
+
+If you manage your MantisBT dependencies with [Composer](https://getcomposer.org/), run this in the MantisBT folder instead:
 
 `composer require webgarden/mantisbt-awards`
 
-### Old school alternative
-
-If you prefer to avoid modifying the original MantisBT `composer.json` file, 
-you can follow these steps:
-- download or clone the repository and place it under the MantisBT plugins folder
-- rename the folder to Awards
-- cd into plugin's folder and run `composer install --no-dev`
+[Composer installers](https://github.com/composer/installers) puts the plugin in the `plugins/Awards` directory.
 
 ## Screenshots
 
